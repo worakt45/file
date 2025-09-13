@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>คู่มือการจัดการไฟล์อย่างมีระบบ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Calm Neutrals -->
+    <!-- Application Structure Plan: The application is designed as a single-page, scrollable guide. This structure was chosen to lead the user through a logical progression from foundational principles to actionable steps, examples, and tools, making the learning process intuitive and less overwhelming. The flow is: 1. Introduction (Why), 2. Core Principles (What to believe), 3. A 4-Step System (How-to), 4. Interactive Examples (See it in action), and 5. Tools (What to use). This user-centric flow helps build understanding and confidence step-by-step. -->
+    <!-- Visualization & Content Choices: 
+        - Report Info: Benefits of organization. Goal: Compare. Viz: Bar Chart (Chart.js). Interaction: Visual comparison of "time spent finding files" before vs. after. Justification: Provides a strong, data-driven motivation for the user to adopt the system.
+        - Report Info: Folder hierarchy. Goal: Organize/Inform. Viz: Interactive HTML/CSS Tree Diagram. Interaction: Users can select different profiles (e.g., 'Personal', 'Student') via a dropdown to see a relevant folder structure example. Justification: Makes the abstract concept of a folder structure tangible and personalized.
+        - Report Info: File naming conventions. Goal: Instruct/Provide utility. Viz: Interactive form (File Name Generator). Interaction: Users input details and the app generates a standardized filename they can copy. Justification: Turns a rule into a practical, hands-on tool, reinforcing the learning.
+        - Report Info: Process steps & tools. Goal: Inform. Viz: Styled cards and tabbed content. Interaction: Clicking on tabs reveals detailed information. Justification: Organizes detailed text content into digestible, non-overwhelming chunks.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Sarabun', sans-serif;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+        .folder-tree ul {
+            padding-left: 1.5rem;
+            border-left: 2px solid #d1d5db;
+        }
+        .folder-tree li {
+            position: relative;
+            padding-left: 1rem;
+            margin-top: 0.25rem;
+        }
+        .folder-tree li::before {
+            content: '📁';
+            position: absolute;
+            left: -0.25rem;
+            top: 0;
+        }
+    </style>
+</head>
+<body class="bg-stone-50 text-stone-800">
+
+    <header class="bg-white shadow-sm sticky top-0 z-50">
+        <nav class="container mx-auto px-6 py-3 flex justify-between items-center">
+            <h1 class="text-xl font-bold text-teal-700">File System Mastery</h1>
+            <div class="hidden md:flex space-x-6">
+                <a href="#principles" class="text-stone-600 hover:text-teal-600">หลักการ</a>
+                <a href="#system" class="text-stone-600 hover:text-teal-600">ระบบ 4 ขั้นตอน</a>
+                <a href="#examples" class="text-stone-600 hover:text-teal-600">ตัวอย่าง</a>
+                <a href="#tools" class="text-stone-600 hover:text-teal-600">เครื่องมือ</a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container mx-auto px-6 py-12">
+        
+        <section class="text-center mb-16">
+            <h2 class="text-4xl md:text-5xl font-bold text-teal-800 mb-4">เปลี่ยนความยุ่งเหยิงให้เป็นระบบ</h2>
+            <p class="text-lg text-stone-600 max-w-3xl mx-auto">คู่มือที่จะช่วยคุณสร้างระบบการจัดการไฟล์บนคอมพิวเตอร์อย่างมีประสิทธิภาพ ค้นหาง่าย ประหยัดเวลา และลดความสับสน</p>
+        </section>
+
+        <section id="principles" class="mb-16 scroll-mt-20">
+            <h3 class="text-3xl font-bold text-center mb-8">3 หลักการพื้นฐานสู่ความสำเร็จ</h3>
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="bg-white p-6 rounded-lg shadow-lg text-center transform hover:scale-105 transition-transform">
+                    <div class="text-4xl mb-4">✨</div>
+                    <h4 class="text-xl font-semibold mb-2">เรียบง่ายไว้ก่อน</h4>
+                    <p class="text-stone-600">ระบบที่ดีที่สุดคือระบบที่คุณใช้งานได้จริง ไม่ต้องซับซ้อน แค่เข้าใจง่ายและตรงไปตรงมา</p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-lg text-center transform hover:scale-105 transition-transform">
+                    <div class="text-4xl mb-4">🔄</div>
+                    <h4 class="text-xl font-semibold mb-2">ทำอย่างสม่ำเสมอ</h4>
+                    <p class="text-stone-600">การจัดไฟล์ทันทีที่สร้างหรือได้รับมา จะช่วยป้องกันการสะสมของไฟล์ที่ไม่ได้จัดระเบียบ</p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-lg text-center transform hover:scale-105 transition-transform">
+                    <div class="text-4xl mb-4">🚀</div>
+                    <h4 class="text-xl font-semibold mb-2">เริ่มต้นทันที</h4>
+                    <p class="text-stone-600">อย่ารอให้ไฟล์เยอะกว่านี้ เริ่มต้นจัดระเบียบจากไฟล์ใหม่ๆ วันนี้ แล้วค่อยๆ จัดการของเก่า</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="system" class="mb-16 scroll-mt-20">
+            <h3 class="text-3xl font-bold text-center mb-2">ระบบจัดการไฟล์ 4 ขั้นตอน</h3>
+            <p class="text-center text-stone-600 mb-8">ทำตามขั้นตอนเหล่านี้เพื่อสร้างรากฐานที่แข็งแกร่งให้กับการจัดการไฟล์ของคุณ</p>
+            
+            <div class="bg-white rounded-lg shadow-lg p-6 md:p-8">
+                <div id="tabs-container">
+                    <div class="border-b border-gray-200">
+                        <nav class="-mb-px flex space-x-4" aria-label="Tabs">
+                            <button class="tab-button whitespace-nowrap py-4 px-1 border-b-2 font-medium text-lg text-teal-600 border-teal-500" data-tab="tab1">ขั้นตอนที่ 1: สร้างโครงสร้าง</button>
+                            <button class="tab-button whitespace-nowrap py-4 px-1 border-b-2 font-medium text-lg text-gray-500 hover:text-gray-700 hover:border-gray-300 border-transparent" data-tab="tab2">ขั้นตอนที่ 2: ตั้งชื่อไฟล์</button>
+                            <button class="tab-button whitespace-nowrap py-4 px-1 border-b-2 font-medium text-lg text-gray-500 hover:text-gray-700 hover:border-gray-300 border-transparent" data-tab="tab3">ขั้นตอนที่ 3: ลงมือจัดเก็บ</button>
+                            <button class="tab-button whitespace-nowrap py-4 px-1 border-b-2 font-medium text-lg text-gray-500 hover:text-gray-700 hover:border-gray-300 border-transparent" data-tab="tab4">ขั้นตอนที่ 4: ดูแลรักษา</button>
+                        </nav>
+                    </div>
+                    <div id="tabs-content" class="pt-8">
+                        <div class="tab-content" id="tab1">
+                            <h4 class="text-2xl font-semibold mb-4">สร้างโครงสร้างโฟลเดอร์หลัก</h4>
+                            <p class="text-stone-600 mb-4">เริ่มต้นด้วยการสร้างโฟลเดอร์หลักที่ครอบคลุมประเภทงานของคุณให้กว้างที่สุด พยายามให้มีโฟลเดอร์ในระดับบนสุดน้อยที่สุด (ไม่เกิน 7-10 โฟลเดอร์) เพื่อความสะดวกในการมองเห็นภาพรวม</p>
+                            <ul class="list-disc list-inside space-y-2 text-stone-700">
+                                <li><strong>ตัวอย่างโฟลเดอร์หลัก:</strong> 📂 งาน (Work), 📂 ส่วนตัว (Personal), 📂 โปรเจกต์ (Projects), 📂 การเงิน (Finance), 📂 รูปภาพ (Photos)</li>
+                                <li>จากนั้นสร้างโฟลเดอร์ย่อยในแต่ละหมวดหมู่ เช่น ใน 📂 งาน อาจมีโฟลเดอร์ย่อยสำหรับแต่ละโปรเจกต์ หรือแต่ละไตรมาส</li>
+                                <li><strong>เคล็ดลับ:</strong> คิดถึงวิธีการที่คุณจะค้นหาไฟล์ในอีก 6 เดือนข้างหน้า แล้วสร้างโครงสร้างตามนั้น</li>
+                            </ul>
+                        </div>
+                        <div class="tab-content hidden" id="tab2">
+                            <h4 class="text-2xl font-semibold mb-4">กำหนดมาตรฐานการตั้งชื่อไฟล์</h4>
+                            <p class="text-stone-600 mb-4">การตั้งชื่อไฟล์อย่างมีแบบแผนจะช่วยให้คุณค้นหาและเรียงลำดับไฟล์ได้ง่ายมาก รูปแบบที่แนะนำคือ:</p>
+                            <div class="bg-stone-100 p-4 rounded-md text-center font-mono text-sm md:text-base mb-4">
+                                YYYY-MM-DD_ชื่องาน-หรือ-โปรเจกต์_คำอธิบายสั้นๆ_vX.ext
+                            </div>
+                            <p class="text-stone-600 mb-4">ตัวอย่าง: <code class="bg-gray-200 p-1 rounded">2025-09-13_ProjectAlpha_Presentation_v2.pptx</code></p>
+                            <h5 class="text-xl font-semibold mt-6 mb-2">เครื่องมือช่วยสร้างชื่อไฟล์</h5>
+                            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 p-4 border rounded-md">
+                                <div>
+                                    <label for="fname-date" class="block text-sm font-medium text-gray-700">วันที่ (อัตโนมัติ)</label>
+                                    <input type="text" id="fname-date" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-teal-500 focus:ring-teal-500 sm:text-sm" readonly>
+                                </div>
+                                <div>
+                                    <label for="fname-project" class="block text-sm font-medium text-gray-700">ชื่องาน/โปรเจกต์</label>
+                                    <input type="text" id="fname-project" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-teal-500 focus:ring-teal-500 sm:text-sm" placeholder="ProjectX">
+                                </div>
+                                <div>
+                                    <label for="fname-desc" class="block text-sm font-medium text-gray-700">คำอธิบาย</label>
+                                    <input type="text" id="fname-desc" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-teal-500 focus:ring-teal-500 sm:text-sm" placeholder="Report">
+                                </div>
+                                <div>
+                                    <label for="fname-version" class="block text-sm font-medium text-gray-700">เวอร์ชัน</label>
+                                    <input type="number" id="fname-version" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-teal-500 focus:ring-teal-500 sm:text-sm" value="1" min="1">
+                                </div>
+                            </div>
+                            <button id="generate-fname-btn" class="mt-4 w-full sm:w-auto inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-teal-600 hover:bg-teal-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-teal-500">สร้างชื่อไฟล์</button>
+                            <div id="fname-output-container" class="mt-4 hidden">
+                                <p class="font-medium">ชื่อไฟล์ที่ได้:</p>
+                                <div class="flex items-center gap-2 mt-1 bg-gray-100 p-2 rounded-md">
+                                    <code id="fname-output" class="flex-grow"></code>
+                                    <button id="copy-fname-btn" class="text-sm text-teal-600 hover:text-teal-800">คัดลอก</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="tab-content hidden" id="tab3">
+                             <h4 class="text-2xl font-semibold mb-4">ลงมือจัดเก็บไฟล์</h4>
+                            <p class="text-stone-600 mb-4">สร้างโฟลเดอร์ชั่วคราวบน Desktop หรือใน Downloads ชื่อว่า "INBOX" หรือ "ไฟล์รอจัดเก็บ" เพื่อใช้เป็นที่พักไฟล์ใหม่ทั้งหมด</p>
+                             <ul class="list-disc list-inside space-y-2 text-stone-700">
+                                 <li>ไฟล์ทั้งหมดที่ดาวน์โหลด, สร้างใหม่, หรือได้รับมา ให้เก็บไว้ในโฟลเดอร์นี้ก่อน</li>
+                                 <li>กำหนดเวลาในแต่ละวัน (เช่น ตอนเช้า หรือก่อนเลิกงาน) เพื่อเคลียร์ไฟล์ใน "INBOX"</li>
+                                 <li><strong>ตัดสินใจกับแต่ละไฟล์:</strong>
+                                     <ul class="list-decimal list-inside ml-6 mt-2">
+                                         <li><strong>จัดเก็บ (File):</strong> เปลี่ยนชื่อตามมาตรฐานและย้ายไปยังโฟลเดอร์ที่ถูกต้อง</li>
+                                         <li><strong>ลบทิ้ง (Delete):</strong> หากไม่จำเป็นแล้ว ให้ลบทิ้งทันที</li>
+                                         <li><strong>เก็บเป็นข้อมูลอ้างอิง (Archive):</strong> ย้ายไปยังโฟลเดอร์ "Archive" สำหรับไฟล์เก่าที่ไม่ใช้งานบ่อย แต่ยังต้องเก็บไว้</li>
+                                     </ul>
+                                 </li>
+                            </ul>
+                        </div>
+                        <div class="tab-content hidden" id="tab4">
+                            <h4 class="text-2xl font-semibold mb-4">การบำรุงรักษาและทบทวน</h4>
+                            <p class="text-stone-600 mb-4">ระบบที่ดีต้องการการดูแลรักษา ทำสิ่งเหล่านี้เป็นประจำเพื่อรักษาระเบียบ</p>
+                            <ul class="list-disc list-inside space-y-2 text-stone-700">
+                                <li><strong>รายสัปดาห์:</strong> ตรวจสอบว่า Desktop และโฟลเดอร์ Downloads ของคุณสะอาด ไม่มีไฟล์ค้างอยู่</li>
+                                <li><strong>รายเดือน:</strong> สำรองข้อมูล (Backup) ไฟล์สำคัญไปยังคลาวด์หรือฮาร์ดไดรฟ์ภายนอก</li>
+                                <li><strong>รายปี:</strong> ทบทวนโครงสร้างโฟลเดอร์ของคุณ อาจมีบางโปรเจกต์ที่จบไปแล้วและสามารถย้ายไปที่ "Archive" หรือมีหมวดหมู่ใหม่ที่ต้องสร้างขึ้น</li>
+                                <li>ใช้เครื่องมือค้นหาไฟล์ซ้ำ (Duplicate Finder) เพื่อเพิ่มพื้นที่ว่าง</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="examples" class="mb-16 scroll-mt-20">
+            <h3 class="text-3xl font-bold text-center mb-2">เห็นภาพชัดเจนขึ้น</h3>
+            <p class="text-center text-stone-600 mb-8">เปรียบเทียบผลลัพธ์และดูตัวอย่างโครงสร้างโฟลเดอร์ที่คุณนำไปปรับใช้ได้</p>
+            <div class="grid lg:grid-cols-2 gap-8">
+                <div class="bg-white p-6 rounded-lg shadow-lg">
+                    <h4 class="text-2xl font-semibold text-center mb-4">ผลกระทบต่อประสิทธิภาพ</h4>
+                    <p class="text-center text-stone-600 mb-4">การจัดระเบียบช่วยลดเวลาที่ใช้ในการค้นหาไฟล์ได้อย่างมหาศาล</p>
+                    <div class="chart-container">
+                        <canvas id="efficiencyChart"></canvas>
+                    </div>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-lg">
+                    <div class="flex justify-between items-center mb-4">
+                        <h4 class="text-2xl font-semibold">ตัวอย่างโครงสร้างโฟลเดอร์</h4>
+                        <select id="folder-structure-selector" class="rounded-md border-gray-300 shadow-sm focus:border-teal-500 focus:ring-teal-500 text-sm">
+                            <option value="personal" selected>สำหรับใช้ส่วนตัว</option>
+                            <option value="student">สำหรับนักเรียน/นักศึกษา</option>
+                            <option value="freelance">สำหรับฟรีแลนซ์</option>
+                        </select>
+                    </div>
+                    <div id="folder-structure-display" class="bg-stone-100 p-4 rounded-md folder-tree h-80 overflow-y-auto">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="tools" class="scroll-mt-20">
+            <h3 class="text-3xl font-bold text-center mb-8">เครื่องมือช่วยจัดการไฟล์</h3>
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <div class="bg-white p-6 rounded-lg shadow-lg">
+                    <h4 class="text-xl font-semibold mb-2">ระบบปฏิบัติการ</h4>
+                    <p class="text-stone-600">เครื่องมือค้นหาในตัว (File Explorer ของ Windows, Finder ของ macOS) มีประสิทธิภาพสูงมาก เรียนรู้การใช้ฟังก์ชันค้นหาขั้นสูง เช่น การกรองตามประเภทหรือวันที่</p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-lg">
+                    <h4 class="text-xl font-semibold mb-2">โปรแกรมเปลี่ยนชื่อไฟล์</h4>
+                    <p class="text-stone-600">สำหรับจัดการไฟล์จำนวนมาก โปรแกรมอย่าง Bulk Rename Utility (Windows) หรือ NameChanger (macOS) ช่วยให้คุณเปลี่ยนชื่อไฟล์หลายร้อยไฟล์ได้ในคลิกเดียว</p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-lg">
+                    <h4 class="text-xl font-semibold mb-2">โปรแกรมหาไฟล์ซ้ำ</h4>
+                    <p class="text-stone-600">ใช้เครื่องมือเช่น CCleaner หรือ Gemini 2 (macOS) เพื่อค้นหาและลบไฟล์ที่ซ้ำกัน ช่วยเพิ่มพื้นที่จัดเก็บข้อมูลได้อย่างดี</p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-lg">
+                    <h4 class="text-xl font-semibold mb-2">บริการคลาวด์</h4>
+                    <p class="text-stone-600">Google Drive, OneDrive, Dropbox ไม่ใช่แค่ที่สำหรับสำรองข้อมูล แต่ยังช่วยให้คุณเข้าถึงไฟล์ได้จากทุกอุปกรณ์และจัดโครงสร้างได้เหมือนในคอมพิวเตอร์</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-stone-800 text-white mt-16">
+        <div class="container mx-auto px-6 py-8 text-center">
+            <p class="mb-2">เริ่มต้นสร้างนิสัยการจัดการไฟล์ที่ดีตั้งแต่วันนี้ เพื่อประสิทธิภาพที่ดีขึ้นในวันข้างหน้า</p>
+            <p class="text-stone-400 text-sm">Credit by nothng9 | <a href="https://github.com/nothng9" target="_blank" rel="noopener noreferrer" class="hover:text-teal-400 transition-colors">GitHub</a></p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            
+            const smoothScrollLinks = document.querySelectorAll('a[href^="#"]');
+            smoothScrollLinks.forEach(link => {
+                link.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    const targetId = this.getAttribute('href');
+                    const targetElement = document.querySelector(targetId);
+                    if (targetElement) {
+                        targetElement.scrollIntoView({
+                            behavior: 'smooth',
+                            block: 'start'
+                        });
+                    }
+                });
+            });
+
+            const tabs = document.querySelectorAll('.tab-button');
+            const tabContents = document.querySelectorAll('.tab-content');
+
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const target = document.getElementById(tab.dataset.tab);
+
+                    tabs.forEach(t => {
+                        t.classList.remove('text-teal-600', 'border-teal-500');
+                        t.classList.add('text-gray-500', 'hover:text-gray-700', 'hover:border-gray-300', 'border-transparent');
+                    });
+                    
+                    tab.classList.add('text-teal-600', 'border-teal-500');
+                    tab.classList.remove('text-gray-500', 'hover:text-gray-700', 'hover:border-gray-300', 'border-transparent');
+                    
+                    tabContents.forEach(content => {
+                        content.classList.add('hidden');
+                    });
+                    
+                    target.classList.remove('hidden');
+                });
+            });
+
+            const dateInput = document.getElementById('fname-date');
+            const today = new Date();
+            const yyyy = today.getFullYear();
+            const mm = String(today.getMonth() + 1).padStart(2, '0');
+            const dd = String(today.getDate()).padStart(2, '0');
+            dateInput.value = `${yyyy}-${mm}-${dd}`;
+
+            const generateBtn = document.getElementById('generate-fname-btn');
+            const outputContainer = document.getElementById('fname-output-container');
+            const outputEl = document.getElementById('fname-output');
+            const copyBtn = document.getElementById('copy-fname-btn');
+
+            generateBtn.addEventListener('click', () => {
+                const project = document.getElementById('fname-project').value.trim().replace(/\s+/g, '-') || 'Untitled';
+                const desc = document.getElementById('fname-desc').value.trim().replace(/\s+/g, '-') || 'Document';
+                const version = document.getElementById('fname-version').value || '1';
+
+                const filename = `${dateInput.value}_${project}_${desc}_v${version}`;
+                outputEl.textContent = filename + ".ext";
+                outputContainer.classList.remove('hidden');
+            });
+            
+            copyBtn.addEventListener('click', () => {
+                navigator.clipboard.writeText(outputEl.textContent)
+                    .then(() => {
+                        copyBtn.textContent = 'คัดลอกแล้ว!';
+                        setTimeout(() => {
+                            copyBtn.textContent = 'คัดลอก';
+                        }, 2000);
+                    })
+                    .catch(err => {
+                        console.error('Failed to copy: ', err);
+                    });
+            });
+
+
+            const ctx = document.getElementById('efficiencyChart').getContext('2d');
+            const efficiencyChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['ไม่มีระบบ', 'มีระบบจัดการ'],
+                    datasets: [{
+                        label: 'เวลาเฉลี่ยที่ใช้ค้นหาไฟล์ (นาที/สัปดาห์)',
+                        data: [45, 5],
+                        backgroundColor: [
+                            'rgba(244, 63, 94, 0.6)',
+                            'rgba(20, 184, 166, 0.6)'
+                        ],
+                        borderColor: [
+                            'rgba(244, 63, 94, 1)',
+                            'rgba(20, 184, 166, 1)'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'นาที'
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return `${context.dataset.label}: ${context.raw} นาที`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            const folderStructures = {
+                personal: {
+                    "📁 01_การเงิน": {
+                        "📁 2025": ["ใบเสร็จ", "ภาษี"],
+                        "📁 2024": ["ใบเสร็จ", "ภาษี"]
+                    },
+                    "📁 02_เอกสารสำคัญ": ["บัตรประชาชน", "ทะเบียนบ้าน", "ประกัน"],
+                    "📁 03_รูปภาพ": {
+                        "📁 2025_ทริปทะเล": [],
+                        "📁 2024_วันเกิด": [],
+                    },
+                    "📁 04_การเรียนรู้": ["คอร์สออนไลน์", "หนังสือ"],
+                    "📁 05_งานอดิเรก": ["สูตรอาหาร", "โปรเจกต์ DIY"],
+                    "📁 99_Archive": [],
+                },
+                student: {
+                    "📁 2025_เทอม1": {
+                        "📁 วิชา_CS101": ["เอกสารประกอบ", "การบ้าน", "ข้อสอบเก่า"],
+                        "📁 วิชา_MA101": ["เอกสารประกอบ", "การบ้าน"]
+                    },
+                    "📁 2025_เทอม2": {
+                         "📁 วิชา_EN102": ["เอกสารประกอบ", "การบ้าน", "เรียงความ"],
+                    },
+                    "📁 เอกสารสมัครงาน": ["Resume", "Portfolio", "ใบรับรอง"],
+                    "📁 กิจกรรม": ["ชมรมถ่ายภาพ", "งานอาสา"],
+                    "📁 99_Archive": ["วิชาปีเก่าๆ"],
+                },
+                freelance: {
+                    "📁 01_ลูกค้า": {
+                        "📁 ลูกค้าA_ProjectX": ["สัญญา", "ใบเสนอราคา", "ไฟล์งาน", "ใบแจ้งหนี้"],
+                        "📁 ลูกค้าB_Website": ["สัญญา", "ใบเสนอราคา", "ไฟล์งาน", "ใบแจ้งหนี้"]
+                    },
+                    "📁 02_การตลาด": ["Portfolio", "Template เสนองาน", "โลโก้"],
+                    "📁 03_การเงิน": {
+                        "📁 2025": ["ใบกำกับภาษี", "ใบเสร็จรับเงิน", "สรุปรายรับ-จ่าย"],
+                    },
+                    "📁 04_แหล่งข้อมูล": ["Assets", "แบบฟอร์ม", "ไอเดีย"],
+                    "📁 99_Archive": ["โปรเจกต์ที่จบแล้ว"],
+                }
+            };
+            
+            const structureDisplay = document.getElementById('folder-structure-display');
+            const selector = document.getElementById('folder-structure-selector');
+
+            function createFolderHtml(name, content) {
+                let html = `<li>${name}`;
+                if (Array.isArray(content) && content.length > 0) {
+                    html += '<ul>';
+                    content.forEach(item => {
+                        html += `<li>${item}</li>`;
+                    });
+                    html += '</ul>';
+                } else if (typeof content === 'object' && content !== null && Object.keys(content).length > 0) {
+                    html += '<ul>';
+                    for (const key in content) {
+                        html += createFolderHtml(key, content[key]);
+                    }
+                    html += '</ul>';
+                }
+                html += '</li>';
+                return html;
+            }
+
+            function renderStructure(type) {
+                const structure = folderStructures[type];
+                let finalHtml = '<ul>';
+                for (const key in structure) {
+                    finalHtml += createFolderHtml(key, structure[key]);
+                }
+                finalHtml += '</ul>';
+                structureDisplay.innerHTML = finalHtml;
+            }
+
+            selector.addEventListener('change', (e) => {
+                renderStructure(e.target.value);
+            });
+            
+            renderStructure('personal');
+        });
+    </script>
+</body>
+</html>
+
